@@ -367,6 +367,11 @@ body,.panel,.panel h2,.panel h3,.event-title,.event-desc,.history-item b,.histor
 
 html{overflow-y:scroll;scrollbar-gutter:stable;background:#0b1230;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{background:#0b1230!important;min-height:100vh;min-height:100svh}
+
+/* ちらつき対策 */
+body,#app,.sb,.mbig,.mval,.stat,.roster{font-variant-numeric:tabular-nums}
+.roster{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:#0b1230!important;min-height:44px}
+html,body{overflow-anchor:none;overflow-x:hidden}
 </style>
 </head>
 <body>
@@ -872,7 +877,7 @@ function applyEvent(ev,rare){
  for(const k in values){let v=values[k];
   if(k==='money'&&title==='レコーディング環境を一新'){addMoney(delta,-num(10,99)*10000);continue;}
   if(k==='money'){v=v>0?v*(1+(mult-1)*.5)*gm()*.5:v*(1+(mult-1)*.3)*(.5+.5*SET_BAD[s.setting-1]);addMoney(delta,Math.round(v*(1+s.stats.pop/60)*dyn()/1000)*1000);continue;}
-  v*=mult*1.6;if(k==='pop'&&v>0){const big=Math.random()<.12;v*=(big?.7:.42)*SET_POP[s.setting-1];const cap=big?(s.stats.pop<15?11:s.stats.pop<35?16:s.stats.pop<60?22:30):(s.stats.pop<15?6:s.stats.pop<35?8:s.stats.pop<60?11:15);v=Math.min(v,cap);}
+  v*=mult*1.6;if(k==='pop'&&v<0)v*=.85;if(k==='pop'&&v>0){const big=Math.random()<.12;v*=(big?.7:.42)*SET_POP[s.setting-1];const cap=big?(s.stats.pop<15?11:s.stats.pop<35?16:s.stats.pop<60?22:30):(s.stats.pop<15?6:s.stats.pop<35?8:s.stats.pop<60?11:15);v=Math.min(v,cap);}
   bump(delta,k,Math.round(v));}
  const notes=[];let chartIn=null;
  if(title==='所属事務所と契約解除'||title==='レーベルとの関係が悪化し契約解除')notes.push(dropContract());
