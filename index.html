@@ -364,6 +364,9 @@ body,.panel,.panel h2,.panel h3,.event-title,.event-desc,.history-item b,.histor
 .splash.bigev .sp-sub{max-width:300px;text-align:center;color:#fff;opacity:.92}
 @keyframes bgspin{to{transform:rotate(360deg)}}
 @keyframes bgglow{from{filter:brightness(1)}to{filter:brightness(1.5)}}
+
+html{overflow-y:scroll;scrollbar-gutter:stable;background:#0b1230;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{background:#0b1230!important;min-height:100vh;min-height:100svh}
 </style>
 </head>
 <body>
@@ -908,7 +911,7 @@ function pickTitle(used){
  let c=rand(T_A)+rand(T_B);while(used.has(c))c+='、';return c;}
 function createSong(kind,dl){const used=new Set(s.songs.map(x=>x.title).concat(s.albums.map(x=>x.title)));let title=pickTitle(used);const score=clamp(s.stats.skill+num(-20,20));
  const hype=clamp(s.stats.pop*.6+score*.25+num(-12,12)+(kind==='商業ヒット'?28:kind==='メジャーデビュー曲'?22:kind==='新曲'?-16:0)+(s.setting-3.5)*4);
- const chart=hype<42?null:Math.max(1,Math.round(120*Math.pow((100-hype)/100,2.6)));
+ const chart=hype<52?null:Math.max(1,Math.round(120*Math.pow((100-hype)/100,2.6)));
  if(chart&&dl&&kind!=='新曲')bump(dl,'pop',chart===1?6:chart<=10?4:chart<=30?3:2);
  const song={title,year:cal(s.year),bandYear:s.year,genre:Math.random()<.75?(s.genre||rand(GENRES)):rand(GENRES),kind,quality:score,originality:clamp(score+num(-15,15)),commercial:clamp(s.stats.pop+num(-15,15)),fan:clamp((s.stats.pop+s.stats.unity)/2+num(-15,15)),hype,chart};s.songs.push(song);return song;}
 function createAlbum(force,type){if(!force&&s.albums.length>=Math.ceil(s.year/3)+1)return null;const unused=s.songs.filter(x=>!s.albums.some(a=>a.songs.includes(x.title)));const songs=(unused.length>=4?unused:s.songs).slice(-num(7,11));if(!songs.length)return null;const usedA=new Set(s.songs.map(x=>x.title).concat(s.albums.map(x=>x.title)));let title=rand(ALBUM_TITLES);if(usedA.has(title))title=pickTitle(usedA);const al={title,year:cal(s.year),bandYear:s.year,type:type||(s.albums.length===0?'1stフルアルバム':rand(['EP','フルアルバム'])),songs:songs.map(x=>x.title),review:clamp(s.stats.skill+num(-15,15)),sales:clamp(s.stats.pop+num(-15,15))};s.albums.push(al);if(s.manualTitles)pendingNames.push({type:'album',obj:al});return al;}
@@ -983,8 +986,8 @@ function chooseAnnual(){
  if(s.stats.pop>=15&&s.year>=2&&!s.choiceDone.agency&&s.tier!=='major'&&Math.random()<.2)return {type:'choice',key:'agency',title:'大手事務所から誘いが届く',desc:'活動の規模を広げるため、大手事務所と組むか。今の自由な活動を続けるか。',opts:[['大手事務所と組む','結束 -6 / 人気 +2 / 資金 +¥100,000。以後、大手寄りの出来事が増える',()=>{s.stats.unity-=6;s.stats.pop+=2;s.money+=100000;s.tier='major';s.label='大手事務所';s.agencyYear=s.year;},0],['地元を拠点に続ける','結束 +8 / 実力 +3。インディーとしての活動を続ける',()=>{s.stats.unity+=8;s.stats.skill+=3;s.tier='indie';s.label='自主制作';},0]]};
  if(s.stats.pop>=50&&s.year>=2&&!s.choiceDone.label&&Math.random()<.5)return {type:'choice',key:'label',title:'メジャーレーベルから打診',desc:'メジャーデビューの話が持ち込まれた。条件を受け入れるか、自分たちのやり方を守るか。',opts:[['契約する','人気 +6 / 実力 -3 / 資金 +¥250,000。デビュー作（シングルかアルバム）を発表する',()=>{s.stats.pop+=6;s.stats.skill-=3;s.money+=250000;s.tier='major';s.label='メジャーレーベル';s.pendingMajor=true;s.majorYear=s.year;return 'メジャーレーベルと契約した。'+majorRelease();},0],['条件を交渉する','結果は運しだい。うまくいけば好条件で契約、決裂すれば関係に傷が残る',()=>{if(Math.random()<.5){s.stats.pop+=5;s.stats.unity+=2;s.money+=150000;s.tier='major';s.label='メジャーレーベル（好条件）';s.pendingMajor=true;s.majorYear=s.year;return '粘り強い交渉の末、制作の自由を守ったまま契約にこぎつけた。'+majorRelease();}s.stats.unity-=5;s.stats.luck-=3;s.tier='indie';return '条件が折り合わず交渉は決裂。メンバーの間にも気まずさが残った。';},0],['断る','実力 +6 / 運 +6。自主性を守る',()=>{s.stats.skill+=6;s.stats.luck+=6;s.tier='indie';},0]]};
  if(s.lastChoiceYear===s.year)return null;
- if(s.stats.pop>=90&&Math.random()<.4)return {type:'choice',key:'legend',repeat:true,title:'頂点での決断',desc:'人気は絶頂に達した。ここで幕を引けば、バンドは伝説として語り継がれるかもしれない。',opts:[['人気絶頂のまま解散する','バンドは伝説として語り継がれる',()=>{s.legendDisband=true;s.year++;endBand('人気絶頂の中、自らの意思で解散を発表した。');},0],['もっと上を目指して続ける','結束 -2 / 資金 +¥150,000',()=>{s.stats.unity-=2;s.money+=150000;},0]]};
- if(active().length>1&&s.year>=4&&s.stats.unity<30&&Math.random()<.12)return {type:'choice',key:'crisis',title:'解散の危機',desc:'メンバーの間に溝が生まれ、これ以上続けるべきかという話が出ている。',opts:[['ここで解散する','バンドの活動に幕を下ろす',()=>{s.year++;endBand('メンバー間の関係が限界を迎え、解散を選んだ。');},0],['もう少し続ける','結束 -6。活動を継続する',()=>{s.stats.unity-=6;},0]]};
+ if(s.stats.pop>=90&&Math.random()<.22)return {type:'choice',key:'legend',repeat:true,title:'頂点での決断',desc:'人気は絶頂に達した。ここで幕を引けば、バンドは伝説として語り継がれるかもしれない。',opts:[['人気絶頂のまま解散する','バンドは伝説として語り継がれる',()=>{s.legendDisband=true;s.year++;endBand('人気絶頂の中、自らの意思で解散を発表した。');},0],['もっと上を目指して続ける','結束 -2 / 資金 +¥150,000',()=>{s.stats.unity-=2;s.money+=150000;},0]]};
+ if(active().length>1&&s.year>=4&&s.stats.unity<30&&Math.random()<.12)return {type:'choice',key:'crisis',title:'解散の危機',desc:'メンバーの間に溝が生まれ、これ以上続けるべきかという話が出ている。',opts:[['ここで解散する','バンドの活動に幕を下ろす',()=>{s.year++;endBand('メンバー間の関係が限界を迎え、解散を選んだ。');},0],['もう少し続ける','結束 -6。活動を継続する',()=>{s.stats.unity-=6;if(s.stats.unity<=0&&Math.random()<.4){s.stats.unity=1;return '関係は限界寸前だったが、ぎりぎりのところで踏みとどまった。結束は1まで落ち込んだものの、活動は続く。';}},0]]};
  {const act=active().length,nonP=active().filter(m=>!m.isPlayer);
   if(s.year>=2&&act>2&&nonP.length&&Math.random()<.09)return leaveChoice(rand(nonP));
   if(s.year>=2&&act<6&&Math.random()<.08)return joinChoice();
@@ -1220,7 +1223,7 @@ function liveRec(urGood){
  s.events.push(rec);return rec;}
 function overseasRec(){const before=snap(),delta={};addMoney(delta,num(3000,9000)*10000);bump(delta,'luck',3);s.overseas=(s.overseas||0)+1;
  const rec={year:s.year,calendarYear:cal(s.year),title:'海外で爆発的に売れた',desc:'楽曲が海外の配信チャートで急上昇し、各国の大型フェスから出演依頼が殺到した。',rarity:'UR',delta,surprise:false,bad:false,before,extra:'',overseas:true};s.events.push(rec);return rec;}
-const BIGRE=/受賞|トリを務める|大型フェスに出演|海外へ進出|海外フェスへの出演|ドーム|武道館|アニメ主題歌|CMタイアップ|紅白|ベストアルバム|ソールドアウト|海外で爆発/;
+const BIGRE=/受賞|^大型フェスに出演/;
 function bigSplash(r,cb){sfx('legend');splash('bigev',`<div class="bg-beams"></div><div class="sp-k">★ BIG EVENT ★</div><div class="bg-title">${esc(r.title)}</div><div class="sp-sub">${esc(r.desc)}</div>${partHtml(70,['#ffd34d','#ff5f6d','#4facfe','#6be585','#a770ef','#fff'])}`,3000,cb);}
 function okuSplash(cb){sfx('legend');splash('oku',`<div class="sp-k">100,000,000 YEN</div><div class="sp-num">資金1億円達成!!</div><div class="sp-sub">${esc(s.band)}の資金が、ついに1億円を超えた。</div><div class="sp-sub2">${yen(s.money)}</div>${partHtml(90,['#ffd34d','#fff2a8','#ff9f1c','#fff'])}`,5200,cb);}
 function autoWork(recs){
@@ -1322,7 +1325,8 @@ function showChoice(ch){
   if(major)majorSplash(go);else go();
  });
 }
-function endBand(reason,by){if(active().length===1&&by==='unity')reason='創作への意欲が尽き、活動に区切りをつけた。';pushHist(s.year-1);s.active=false;s.ending={year:s.year-1,reason};s.endedBy=by||null;clampStats();if(by!=='limit')buildAfter();getPosition();}
+function endBand(reason,by){let loss=0;if(by!=='limit'&&!s.legendDisband&&s.money>0){loss=Math.round(s.money*(.08+Math.random()*.04)/1000)*1000;s.money-=loss;}
+ if(active().length===1&&by==='unity')reason='創作への意欲が尽き、活動に区切りをつけた。';pushHist(s.year-1);s.active=false;s.ending={year:s.year-1,reason,loss};s.endedBy=by||null;clampStats();if(by!=='limit')buildAfter();getPosition();}
 
 /* ---------- 評価・後日談 ---------- */
 function legacyScore(){const st=s.stats;return st.skill+st.luck+s.songs.reduce((a,x)=>a+x.originality,0)/Math.max(1,s.songs.length);}
@@ -1384,7 +1388,7 @@ function titleRank(){
 function settingLine(){return `<p class="setline">SETTING ${s.setting}（${SET_NAMES[s.setting-1]}）— ${SET_TEXT[s.setting-1]}</p>`;}
 function renderEnding(fresh){
  ensureAfter();$('#bottom').classList.add('hidden');const rank=titleRank(),position=getPosition();
- paint(`<div class="brand">CAREER COMPLETE</div><h1 class="screen-title">バンドの歴史</h1><p class="lead">${esc(s.band)} — ${s.year-1}年目の活動に幕を下ろした。</p>${renderStats()}<div class="panel center"><div class="event-kicker">FINAL TITLE</div><h2 style="font-size:${Math.min(26,Math.floor(300/rank.main.length))}px;margin:8px 0;white-space:nowrap">${esc(rank.main)}</h2>${rank.sub?`<span class="tag">${esc(rank.sub)}</span>`:''}<div class="setbadge">設定 ${s.setting}（${SET_NAMES[s.setting-1]}）</div><div class="divider"></div><div style="font-size:12px;color:#777">同期バンドランキング</div><div style="font-size:35px;font-weight:800">#${position.toLocaleString('ja-JP')}<span style="font-size:14px;font-weight:700;color:#777"> / ${POOL.toLocaleString('ja-JP')}バンド中</span></div><div class="small muted">総合値 ${total()} / 400 ／ 最終資金 ${yen(s.money)}</div><div class="besthit">🏆 最高チャート：${esc(bestSongText())}</div>${s.endedBy==='limit'?'<p class="limit">🎉 結成30年を迎えた。バンドの活躍は、まだまだ続く！</p>':''}${s.ending?`<p class="small muted" style="margin-bottom:0">${esc(s.ending.reason)}</p>`:''}</div>
+ paint(`<div class="brand">CAREER COMPLETE</div><h1 class="screen-title">バンドの歴史</h1><p class="lead">${esc(s.band)} — ${s.year-1}年目の活動に幕を下ろした。</p>${s.ending&&s.ending.loss?`<p class="small muted center">解散にともなう精算で、資金の約1割（${yen(s.ending.loss)}）を失った。</p>`:''}${renderStats()}<div class="panel center"><div class="event-kicker">FINAL TITLE</div><h2 style="font-size:${Math.min(26,Math.floor(300/rank.main.length))}px;margin:8px 0;white-space:nowrap">${esc(rank.main)}</h2>${rank.sub?`<span class="tag">${esc(rank.sub)}</span>`:''}<div class="setbadge">設定 ${s.setting}（${SET_NAMES[s.setting-1]}）</div><div class="divider"></div><div style="font-size:12px;color:#777">同期バンドランキング</div><div style="font-size:35px;font-weight:800">#${position.toLocaleString('ja-JP')}<span style="font-size:14px;font-weight:700;color:#777"> / ${POOL.toLocaleString('ja-JP')}バンド中</span></div><div class="small muted">総合値 ${total()} / 400 ／ 最終資金 ${yen(s.money)}</div><div class="besthit">🏆 最高チャート：${esc(bestSongText())}</div>${s.endedBy==='limit'?'<p class="limit">🎉 結成30年を迎えた。バンドの活躍は、まだまだ続く！</p>':''}${s.ending?`<p class="small muted" style="margin-bottom:0">${esc(s.ending.reason)}</p>`:''}</div>
  
  ${graphHtml()}${s.endedBy==='limit'?'':`<div class="panel"><h2>解散後の再評価</h2><p class="small muted">活動終了から10年後、20年後にもバンドの音楽は聴かれ続ける。作品や後輩への影響、当時の評価などをもとに、バンドの歴史がもう一度見直される。</p><button class="secondary" id="afterBtn">後日談を読む</button></div>`}
  <button class="primary" id="wikiBtn">Wikiの記事を読む</button><div style="height:9px"></div><button class="secondary" id="again">もう一度プレイする</button>${settingLine()}`);
@@ -1472,11 +1476,12 @@ function renderSetup(){
  $('#bottom').classList.add('hidden');renderRoster();
  $('#app').innerHTML=`<div class="brand">A BAND LIFE SIMULATOR</div><h1 class="screen-title sm">バンド人生シミュレーター</h1><p class="lead">ひとつのバンドが生まれ、音楽史に名前を残すまで。</p>
  <div class="panel"><h2>あなたの名前</h2><div class="field"><input id="playerName" maxlength="18" placeholder="名前を入力"></div></div>
+ <button class="primary gbtn hidden" id="start2" style="margin:0 0 12px">🎰 バンドを結成する</button>
  <div class="panel"><h2>バンドの設定</h2><div class="seg"><button class="active" id="randomMode">すべてランダム</button><button id="customMode">自分で指定する</button></div><input type="hidden" id="mode" value="ランダム">
  <div id="customFields" class="hidden"><div class="field"><label>バンド名（空欄なら自動生成）</label><input id="bandName" maxlength="28" placeholder="バンド名"></div><div class="field"><label>音楽ジャンル</label><select id="genre"><option value="">おまかせ</option>${GENRES.map(x=>`<option>${x}</option>`).join('')}</select></div><div class="field"><label>活動開始年</label><select id="startYear">${Array.from({length:47},(_,i)=>2026-i).map(y=>`<option value="${y}" ${y===2000?"selected":""}>${y}年</option>`).join("")}</select></div><div class="field"><label>あなたのパート</label><select id="part">${PARTS.map(x=>`<option>${x}</option>`).join('')}</select></div><div class="field"><label>メンバー人数（あなたを含む。1で一人）</label><select id="count">${[1,2,3,4,5,6].map(x=>`<option${x===4?' selected':''}>${x}</option>`).join('')}</select></div><div class="field"><label>他のメンバー（名前が空欄なら A, B, C…）</label><div id="memberRows"></div></div><div class="field"><label>作品タイトル（曲名は常にランダム）</label><select id="titleMode"><option value="random">おまかせ（毎回ランダム）</option><option value="manual">アルバム名だけ自分で決める</option></select></div><div class="field"><label>出身地</label><select id="place">${PREFS.map(x=>`<option>${x}</option>`).join('')}</select></div></div></div>
  <div class="panel"><h2>このゲームについて</h2><p class="small muted">目指すは資金一億円！毎年ひとつの出来事が起こり、メンバーや作品、資金、他のバンドとの関係が積み重なっていきます。最後には、あなたのバンドだけの歴史がWikiの記事になります。</p></div>
  <button class="primary gbtn" id="start">🎰 バンドを結成する</button><div class="runcount bestline">${bestHtml()}</div><div class="runcount">これまでに <b>${runCount()}</b> 回、バンド人生を歩んだ</div><button class="linkbtn" id="resetInputs">入力内容をすべてリセットする</button><p class="toast">入力内容とプレイ回数は、この端末のブラウザに保存されます。</p>`;
- $('#randomMode').onclick=()=>setMode(false);$('#customMode').onclick=()=>setMode(true);$('#start').onclick=setup;$('#count').onchange=refreshRows;refreshRows();
+ $('#randomMode').onclick=()=>setMode(false);$('#customMode').onclick=()=>setMode(true);$('#start').onclick=setup;$('#start2').onclick=setup;$('#count').onchange=refreshRows;refreshRows();
  restorePrefs();
  $('#app').addEventListener('input',writePrefs);$('#app').addEventListener('change',e=>{if(e.target.id==='count')refreshRows();writePrefs();});
  const rb=$('#resetInputs');rb.onclick=()=>{if(rb.dataset.arm){try{localStorage.removeItem('bandlife_prefs');}catch(e){}renderSetup();window.scrollTo(0,0);return;}rb.dataset.arm='1';rb.classList.add('arm');rb.textContent='もう一度押すと、入力内容がすべて消えます';setTimeout(()=>{if(document.body.contains(rb)){delete rb.dataset.arm;rb.classList.remove('arm');rb.textContent='入力内容をすべてリセットする';}},4000);};
@@ -1493,7 +1498,7 @@ function restorePrefs(){let d=null;try{d=JSON.parse(localStorage.getItem('bandli
  const n=Number($('#count').value);$('#memberRows').innerHTML=memberRowsHtml(n,d.members||[]);}
 function memberRowsHtml(n,old){let h='';for(let i=0;i<n-1;i++){const o=old[i]||{};h+=`<div class="mrow"><input class="mName" maxlength="12" placeholder="メンバー${i+1}（空欄なら自動で名付け）" value="${esc(o.name||'')}"><select class="mPart"><option value="">パート自動</option>${PARTS.map(x=>`<option${o.part===x?' selected':''}>${x}</option>`).join('')}</select></div>`;}return h;}
 function refreshRows(){const old=[...document.querySelectorAll('.mrow')].map(r=>({name:r.querySelector('.mName').value,part:r.querySelector('.mPart').value}));$('#memberRows').innerHTML=memberRowsHtml(Number($('#count').value),old);}
-function setMode(custom){$('#mode').value=custom?'指定':'ランダム';$('#randomMode').classList.toggle('active',!custom);$('#customMode').classList.toggle('active',custom);$('#customFields').classList.toggle('hidden',!custom);}
+function setMode(custom){$('#mode').value=custom?'指定':'ランダム';$('#randomMode').classList.toggle('active',!custom);$('#customMode').classList.toggle('active',custom);$('#customFields').classList.toggle('hidden',!custom);$('#start2').classList.toggle('hidden',!custom);}
 
 /* ---------- 保存 ---------- */
 function save(){try{localStorage.setItem('bandlife_v6',JSON.stringify(s));}catch(e){}}
